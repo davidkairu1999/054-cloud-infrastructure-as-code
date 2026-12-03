@@ -186,6 +186,7 @@ class Lab:
         result = self.terraform(*args, allowed=(0, 2), timeout=180)
         data = json.loads(self.terraform("show", "-json", str(plan)).stdout)
         changes = []
+        diagnostics = []
         for resource in data.get("resource_changes", []):
             if resource["address"] not in ALLOWED:
                 raise RuntimeError("plan includes unapproved infrastructure")
@@ -193,6 +194,19 @@ class Lab:
                 changes.append(
                     {"address": resource["address"], "actions": resource["change"]["actions"]}
                 )
+                before = resource["change"].get("before") or {}
+                after = resource["change"].get("after") or {}
+                diagnostics.append(
+                    {
+                        "address": resource["address"],
+                        "changed_attribute_names": sorted(
+                            key
+                            for key in set(before) | set(after)
+                            if before.get(key) != after.get(key)
+                        ),
+                    }
+                )
+        self.plan_diagnostics = diagnostics  # Attribute names only; no state/plan values.
         return plan, result.returncode, changes
 
     def apply(self, plan):
@@ -317,6 +331,10 @@ def verify_runtime(lab):
         record("actual container health and loopback bindings", lab.container_status())
         record("applied HTTP verification", lab.http())
         _, code, changes = lab.plan("unchanged.tfplan")
+        record(
+            "subsequent plan inspection",
+            {"detailed_exitcode": code, "changes": changes, "attributes": lab.plan_diagnostics},
+        )
         assert code == 0 and not changes
         record("zero-change plan", {"detailed_exitcode": code, "changes": changes})
         record("controlled owned drift", lab.remove_owned_alpha())
