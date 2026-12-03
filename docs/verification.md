@@ -1,30 +1,37 @@
 # Verification record
 
-The authoring host is an 8 GB Apple Silicon Mac with Python 3.12.2 and no Docker Engine. Terraform is installed locally inside the repository from the official 1.17.3 archive after comparing both official and pinned SHA-256 checksums. Provider locking explicitly includes Darwin arm64 and Linux amd64.
+[Successful isolated Linux run 47230507167](https://github.com/davidkairu1999/054-cloud-infrastructure-as-code/actions/runs/47230507167) exercised source [`fedb55a935c3ae6da45646bfe5d54c7fa05ad9e3`](https://github.com/davidkairu1999/054-cloud-infrastructure-as-code/commit/fedb55a935c3ae6da45646bfe5d54c7fa05ad9e3). Sanitized [machine-readable evidence](observed-evidence.json) and the [actual terminal transcript](demo.txt) retain that identity. The batch release checkpoint records the final documentation commit and its matching workflow separately.
 
-Local results below distinguish configuration validation, mocked provider execution and Python guard tests. None of those is reported as a running infrastructure deployment. Real Docker provisioning and HTTP/drift/teardown evidence must come from the isolated Linux CI job before the project is classified Implemented.
+| Check | Actual result |
+| --- | --- |
+| Terraform 1.17.3 download | Official/pinned archive checksums verified |
+| Provider locking | Docker 4.7.0 and AWS 6.75.0, Darwin arm64 and Linux amd64 |
+| Formatting, initialization, schema validation | Passed |
+| Mocked Terraform module tests | 7 passed: 5 Docker configuration/input and 2 private-storage runs |
+| Python guard tests | 17 passed, no failures/errors/skips |
+| Measured Python helper statement coverage | 115/246, 46.75%; actual infrastructure checks run separately without coverage instrumentation |
+| Ruff lint/format and locked installation | Passed |
+| Tooling audit | 33 distributions, 0 known vulnerabilities |
+| Initial actual plan/apply | Exactly 4 permitted resources; both containers healthy, UID 10001 and loopback ports verified |
+| Actual HTTP | Both alpha and beta returned expected health/version JSON |
+| Unchanged infrastructure plan | Detailed exit code 0, no changes |
+| Controlled drift | Removed only the exact-ID/label-verified alpha container |
+| Drift plan and reconciliation | Exit code 2, only alpha recreated; both HTTP services recovered |
+| Reconciled infrastructure plan | Detailed exit code 0 |
+| Scoped destruction | Empty state; zero owned containers/networks |
 
-## CI operational evidence
+The authoring host is an 8 GB Apple Silicon Mac with no Docker. Terraform formatting/validation, all 7 mocked runs and Python tests also passed locally. Those checks are separate from the actual Docker lifecycle on the Ubuntu runner. No AWS APIs or real AWS deployment occurred.
 
-The verifier records sanitized step summaries in `runtime.json` and `runtime-demo.txt`. It checks actual container health/user/port bindings, HTTP JSON from both services, zero-change plans, removal of one positively identified owned resource, drift detection, reconciliation, HTTP recovery, destruction and empty inventories. It saves no state or binary plans in the uploaded evidence directory.
+## Reviewed scan results
 
-Trivy 0.77.0 scans the Terraform configuration and exact retained Python base image. Its installer verifies a pinned release-archive checksum; scan deadlines are bounded. Findings are informational evidence, not automatically suppressed. If the vulnerability database, scanner or network is unavailable, `scan-status.json` reports unavailability rather than zero findings. Until an actual scan completes, no scan result is claimed.
+Trivy 0.77.0 completed both scans. Terraform configuration produced 2 findings in the mocked private-storage module: HIGH customer-managed KMS encryption absent, and LOW bucket access logging absent. The model uses AES256 encryption and blocked public access; it is excluded from the apply graph. Customer-managed keys and logging infrastructure are outside this bounded local lab. These findings remain visible and are not described as a production-ready storage policy.
 
-## Boundaries
+The exact upstream Python base image produced 238 vulnerability findings: 54 HIGH, 85 MEDIUM, 90 LOW and 9 UNKNOWN. Nine findings had fixed versions available, including HIGH `libzstd1` CVE-2026-124851 (fixed in `1.5.7+dfsg-1+deb13u1`), two other OS findings and six language-package findings. The module intentionally consumes the pinned upstream image directly; it does not build a patched distribution. These retained findings limit security claims even though functional infrastructure verification passes. Counts are package findings at scan time, not necessarily distinct CVEs, and no clean-image claim is made.
 
-- AWS tests use a mocked provider; there is no AWS deployment, credential use or cloud resource API call.
-- The Python application has no third-party runtime dependency. The dependency audit covers development tooling.
-- Python guard-test coverage excludes the real Docker runtime paths exercised in CI; report its measured percentage without inferring coverage from configuration checks.
-- State, plans, provider binaries and local configuration remain ignored in `.scratch`/`.tools`.
-- Successful teardown removes only owned containers/network; the shared digest-pinned base image is intentionally retained in the Docker cache. The CI runner itself is ephemeral.
+## Failures resolved and boundaries
 
-## Executed local results — 2026-12-03
+Actual CI caught two issues that mocked configuration tests could not establish. A new local backend has no state file until its first apply; the harness now recognizes only that exact missing-file case and still rejects other state failures. Docker also fills an omitted swap allowance while the provider expects the unset Terraform value. Value-free plan diagnostics identified only `memory_swap`; explicit 128MiB memory plus 128MiB memory-and-swap total restored true zero-change plans without ignoring drift. See the [resource-limit decision](architecture.md).
 
-- Terraform 1.17.3 archive: official and pinned SHA-256 verified; no system installation.
-- Initialization and provider locking: passed for Darwin arm64 and Linux amd64.
-- Terraform formatting and schema validation: passed.
-- Terraform mocked tests: **7 passed, 0 failed** (5 Docker configuration/input runs and 2 private-storage runs). These provisioned no actual Docker or AWS resources.
-- Python guard tests: **15 passed**. Measured helper line coverage **46.15%** (108/234 statements); runtime-only branches remain for actual CI verification.
-- Ruff lint/format, Python dependency consistency and diff checks: passed.
-- Tooling dependency audit: **0 known vulnerabilities** among 33 pinned distributions.
-- Real Docker lifecycle, actual HTTP, drift reconciliation and scans: **pending isolated Linux CI**; local Docker is absent.
+State, binary plans, provider data and empty AWS configuration remain ignored scratch files and are never published. Summaries contain resource addresses/actions and changed attribute names, not state values. Cleanup intentionally retains the shared digest-pinned base image in Docker's cache; the ephemeral CI runner owns that cache. No global prune runs.
+
+Limits: one local environment, no real AWS behavior/permissions verification, no distributed state locking, and no production reliability claim. The second-environment challenge remains unimplemented. Personal documentation review, walkthrough and independent practice remain pending.

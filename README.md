@@ -4,6 +4,8 @@ A real Terraform laboratory that provisions **local Docker infrastructure**: one
 
 A separate private AWS storage module is tested exclusively with Terraform's mocked provider. It is not part of the root apply graph and must never be applied to AWS for this project.
 
+Verified on isolated Ubuntu CI: 17 Python tests, 7 mocked Terraform runs, real plan/apply and HTTP, zero-change plans, controlled drift/reconciliation and empty owned resource cleanup. Scan findings remain disclosed in [verification](docs/verification.md).
+
 ## Setup and verify
 
 Prerequisites: Python 3.12 and a local Docker Engine/context. Docker is absent on the authoring Mac, so real infrastructure verification runs on an isolated Ubuntu 24.04 GitHub Actions runner. The pinned Python image supports Linux arm64 and amd64. No cloud account, credentials, paid resource, privileged app container or Docker socket mount is needed.

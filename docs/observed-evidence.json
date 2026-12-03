@@ -1,0 +1,311 @@
+{
+  "project": "054",
+  "observed_source_sha": "fedb55a935c3ae6da45646bfe5d54c7fa05ad9e3",
+  "ci_run": 47230507167,
+  "review_status": "PASS: actual lifecycle, cleanup and scan findings reviewed",
+  "runtime": {
+    "status": "PASS",
+    "runtime": "real local Docker via Terraform",
+    "steps": [
+      {
+        "step": "configuration and mocked tests",
+        "result": {
+          "validate": "PASS",
+          "mock_tests": "Success! 7 passed, 0 failed."
+        }
+      },
+      {
+        "step": "initial plan",
+        "result": [
+          {
+            "address": "module.lab.docker_container.app[\"alpha\"]",
+            "actions": [
+              "create"
+            ]
+          },
+          {
+            "address": "module.lab.docker_container.app[\"beta\"]",
+            "actions": [
+              "create"
+            ]
+          },
+          {
+            "address": "module.lab.docker_image.python",
+            "actions": [
+              "create"
+            ]
+          },
+          {
+            "address": "module.lab.docker_network.lab",
+            "actions": [
+              "create"
+            ]
+          }
+        ]
+      },
+      {
+        "step": "actual container health and loopback bindings",
+        "result": {
+          "alpha": {
+            "health": "healthy",
+            "user": "10001:10001",
+            "port_bindings": {
+              "8000/tcp": [
+                {
+                  "HostIp": "127.0.0.1",
+                  "HostPort": "18054"
+                }
+              ]
+            }
+          },
+          "beta": {
+            "health": "healthy",
+            "user": "10001:10001",
+            "port_bindings": {
+              "8000/tcp": [
+                {
+                  "HostIp": "127.0.0.1",
+                  "HostPort": "18055"
+                }
+              ]
+            }
+          }
+        }
+      },
+      {
+        "step": "applied HTTP verification",
+        "result": {
+          "alpha": {
+            "service": "alpha",
+            "version": "1.0.0",
+            "status": "ok"
+          },
+          "beta": {
+            "service": "beta",
+            "version": "1.0.0",
+            "status": "ok"
+          }
+        }
+      },
+      {
+        "step": "subsequent plan inspection",
+        "result": {
+          "detailed_exitcode": 0,
+          "changes": [],
+          "attributes": []
+        }
+      },
+      {
+        "step": "zero-change plan",
+        "result": {
+          "detailed_exitcode": 0,
+          "changes": []
+        }
+      },
+      {
+        "step": "controlled owned drift",
+        "result": "removed only the Terraform-tracked, label-verified alpha container"
+      },
+      {
+        "step": "drift detected",
+        "result": [
+          {
+            "address": "module.lab.docker_container.app[\"alpha\"]",
+            "actions": [
+              "create"
+            ]
+          }
+        ]
+      },
+      {
+        "step": "reconciled HTTP verification",
+        "result": {
+          "alpha": {
+            "service": "alpha",
+            "version": "1.0.0",
+            "status": "ok"
+          },
+          "beta": {
+            "service": "beta",
+            "version": "1.0.0",
+            "status": "ok"
+          }
+        }
+      },
+      {
+        "step": "reconciled zero-change plan",
+        "result": {
+          "detailed_exitcode": 0
+        }
+      },
+      {
+        "step": "scoped destruction and cleanup",
+        "result": {
+          "destroy_changes": [
+            {
+              "address": "module.lab.docker_container.app[\"alpha\"]",
+              "actions": [
+                "delete"
+              ]
+            },
+            {
+              "address": "module.lab.docker_container.app[\"beta\"]",
+              "actions": [
+                "delete"
+              ]
+            },
+            {
+              "address": "module.lab.docker_image.python",
+              "actions": [
+                "delete"
+              ]
+            },
+            {
+              "address": "module.lab.docker_network.lab",
+              "actions": [
+                "delete"
+              ]
+            }
+          ],
+          "remaining": {
+            "containers": [],
+            "networks": []
+          },
+          "state_resources": 0
+        }
+      }
+    ],
+    "functional_checks": "PASS"
+  },
+  "dependency_audits": {
+    "tooling-audit": {
+      "distributions": 33,
+      "known_vulnerabilities": 0
+    }
+  },
+  "scan_details": {
+    "config-scan": [
+      {
+        "scope": "config",
+        "findings": 0,
+        "severity": {},
+        "fixed_available": 0,
+        "fixable_high_critical": [],
+        "misconfigurations": []
+      },
+      {
+        "scope": "config",
+        "findings": 0,
+        "severity": {},
+        "fixed_available": 0,
+        "fixable_high_critical": [],
+        "misconfigurations": []
+      },
+      {
+        "scope": "config",
+        "findings": 2,
+        "severity": {
+          "LOW": 1,
+          "HIGH": 1
+        },
+        "fixed_available": 0,
+        "fixable_high_critical": [],
+        "misconfigurations": [
+          {
+            "ID": "AWS-0089",
+            "AVDID": null,
+            "Title": "S3 Bucket Logging",
+            "Severity": "LOW",
+            "Message": "Bucket has logging disabled"
+          },
+          {
+            "ID": "AWS-0132",
+            "AVDID": null,
+            "Title": "S3 encryption should use Customer Managed Keys",
+            "Severity": "HIGH",
+            "Message": "Bucket does not encrypt data with a customer managed key."
+          }
+        ]
+      }
+    ],
+    "image-scan": [
+      {
+        "scope": "os-pkgs",
+        "findings": 232,
+        "severity": {
+          "LOW": 89,
+          "HIGH": 54,
+          "MEDIUM": 80,
+          "UNKNOWN": 9
+        },
+        "fixed_available": 3,
+        "fixable_high_critical": [
+          {
+            "VulnerabilityID": "CVE-2026-124851",
+            "PkgName": "libzstd1",
+            "InstalledVersion": "1.5.7+dfsg-1",
+            "FixedVersion": "1.5.7+dfsg-1+deb13u1",
+            "Severity": "HIGH"
+          }
+        ],
+        "misconfigurations": []
+      },
+      {
+        "scope": "lang-pkgs",
+        "findings": 6,
+        "severity": {
+          "MEDIUM": 5,
+          "LOW": 1
+        },
+        "fixed_available": 6,
+        "fixable_high_critical": [],
+        "misconfigurations": []
+      }
+    ]
+  },
+  "coverage": {
+    "covered_lines": 115,
+    "num_statements": 246,
+    "percent_covered": 46.7479674796748,
+    "percent_covered_display": "47",
+    "missing_lines": 131,
+    "excluded_lines": 0,
+    "percent_statements_covered": 46.7479674796748,
+    "percent_statements_covered_display": "47"
+  },
+  "scan_status": {
+    "archive_sha256": "c9504e6ff8184b91e8e7266c84ad8538f76347f1e5488e07cb083855883cd9a6",
+    "config": {
+      "exit_code": 0,
+      "findings_by_severity": {
+        "HIGH": 1,
+        "LOW": 1
+      },
+      "results": 3,
+      "status": "scanned"
+    },
+    "config_scope": "Terraform root/modules; ignored scratch, state and tooling excluded",
+    "image": {
+      "exit_code": 0,
+      "findings_by_severity": {
+        "HIGH": 54,
+        "LOW": 90,
+        "MEDIUM": 85,
+        "UNKNOWN": 9
+      },
+      "results": 2,
+      "status": "scanned"
+    },
+    "policy": "informational findings; unavailable scans explicitly reported",
+    "scanner": "Trivy",
+    "version": "0.77.0"
+  },
+  "unit_tests": {
+    "tests": 17,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "ci_url": "https://github.com/davidkairu1999/054-cloud-infrastructure-as-code/actions/runs/47230507167",
+  "runtime_environment": "Ubuntu24.04 GitHub Actions, local Docker engine; AWS tests mocked"
+}

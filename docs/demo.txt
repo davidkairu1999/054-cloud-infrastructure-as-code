@@ -1,17 +1,7 @@
-Project 054 — sanitized operational demonstration
-
-Actual local formatting, validation and mocked-provider output is appended below
-after execution. Docker is unavailable on the authoring Mac.
-
-The actual infrastructure command is:
-P100_PROJECT=p100-054-check python scripts/lab.py verify
-
-The CI evidence/runtime-demo.txt artifact must supply real plan/apply, HTTP,
-zero-change plan, drift, reconciliation and cleanup output. Until that run passes,
-no successful Docker deployment is claimed here. AWS module tests are mocked;
-they are never evidence of AWS provisioning.
-
-Actual local command: .venv/bin/python scripts/lab.py check
+Project054 actual isolated Ubuntu/Docker/Terraform demonstration
+Source: fedb55a935c3ae6da45646bfe5d54c7fa05ad9e3
+Run: https://github.com/davidkairu1999/054-cloud-infrastructure-as-code/actions/runs/47230507167
+Command: python scripts/lab.py verify
 
 tests/local.tftest.hcl... in progress
   run "resource_security"... pass
@@ -29,4 +19,14 @@ tests/storage.tftest.hcl... pass
 
 Success! 7 passed, 0 failed.
 
-{"mock_tests": "Success! 7 passed, 0 failed.", "validate": "PASS"}
+{"result": {"mock_tests": "Success! 7 passed, 0 failed.", "validate": "PASS"}, "step": "configuration and mocked tests"}
+{"result": [{"actions": ["create"], "address": "module.lab.docker_container.app[\"alpha\"]"}, {"actions": ["create"], "address": "module.lab.docker_container.app[\"beta\"]"}, {"actions": ["create"], "address": "module.lab.docker_image.python"}, {"actions": ["create"], "address": "module.lab.docker_network.lab"}], "step": "initial plan"}
+{"result": {"alpha": {"health": "healthy", "port_bindings": {"8000/tcp": [{"HostIp": "127.0.0.1", "HostPort": "18054"}]}, "user": "10001:10001"}, "beta": {"health": "healthy", "port_bindings": {"8000/tcp": [{"HostIp": "127.0.0.1", "HostPort": "18055"}]}, "user": "10001:10001"}}, "step": "actual container health and loopback bindings"}
+{"result": {"alpha": {"service": "alpha", "status": "ok", "version": "1.0.0"}, "beta": {"service": "beta", "status": "ok", "version": "1.0.0"}}, "step": "applied HTTP verification"}
+{"result": {"attributes": [], "changes": [], "detailed_exitcode": 0}, "step": "subsequent plan inspection"}
+{"result": {"changes": [], "detailed_exitcode": 0}, "step": "zero-change plan"}
+{"result": "removed only the Terraform-tracked, label-verified alpha container", "step": "controlled owned drift"}
+{"result": [{"actions": ["create"], "address": "module.lab.docker_container.app[\"alpha\"]"}], "step": "drift detected"}
+{"result": {"alpha": {"service": "alpha", "status": "ok", "version": "1.0.0"}, "beta": {"service": "beta", "status": "ok", "version": "1.0.0"}}, "step": "reconciled HTTP verification"}
+{"result": {"detailed_exitcode": 0}, "step": "reconciled zero-change plan"}
+{"result": {"destroy_changes": [{"actions": ["delete"], "address": "module.lab.docker_container.app[\"alpha\"]"}, {"actions": ["delete"], "address": "module.lab.docker_container.app[\"beta\"]"}, {"actions": ["delete"], "address": "module.lab.docker_image.python"}, {"actions": ["delete"], "address": "module.lab.docker_network.lab"}], "remaining": {"containers": [], "networks": []}, "state_resources": 0}, "step": "scoped destruction and cleanup"}
