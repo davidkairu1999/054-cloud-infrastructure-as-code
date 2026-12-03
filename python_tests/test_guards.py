@@ -66,9 +66,34 @@ def test_remote_context_refused(monkeypatch):
 def test_state_scope_refused(monkeypatch):
     lab = Lab("p100-054-test-state")
     monkeypatch.setattr(
-        lab, "terraform", lambda *args: SimpleNamespace(stdout="aws_s3_bucket.unrelated\n")
+        lab,
+        "terraform",
+        lambda *args, **kwargs: SimpleNamespace(returncode=0, stdout="aws_s3_bucket.unrelated\n"),
     )
     with pytest.raises(RuntimeError, match="outside"):
+        lab.state_addresses()
+
+
+def test_fresh_backend_without_state_is_empty(monkeypatch):
+    lab = Lab("p100-054-test-missing-state")
+    monkeypatch.setattr(
+        lab,
+        "terraform",
+        lambda *args, **kwargs: SimpleNamespace(
+            returncode=1, stderr="No state file was found!", stdout=""
+        ),
+    )
+    assert lab.state_addresses() == []
+
+
+def test_other_state_failure_is_not_treated_as_empty(monkeypatch):
+    lab = Lab("p100-054-test-broken-state")
+    monkeypatch.setattr(
+        lab,
+        "terraform",
+        lambda *args, **kwargs: SimpleNamespace(returncode=1, stderr="invalid state", stdout=""),
+    )
+    with pytest.raises(RuntimeError, match="unable to read"):
         lab.state_addresses()
 
 

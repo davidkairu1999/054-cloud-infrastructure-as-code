@@ -160,7 +160,13 @@ class Lab:
         }
 
     def state_addresses(self):
-        addresses = self.terraform("state", "list").stdout.splitlines()
+        result = self.terraform("state", "list", allowed=(0, 1))
+        if result.returncode:
+            state_file = owned(self.directory / "terraform.tfstate")
+            if not state_file.exists() and "No state file was found!" in result.stderr:
+                return []  # A newly initialized local backend has no state until apply.
+            raise RuntimeError("unable to read isolated Terraform state")
+        addresses = result.stdout.splitlines()
         if not set(addresses).issubset(ALLOWED):
             raise RuntimeError("state contains resources outside the permitted Docker lab")
         return addresses
