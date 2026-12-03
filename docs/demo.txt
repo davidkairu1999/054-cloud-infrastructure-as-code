@@ -1,0 +1,32 @@
+Project 054 — sanitized operational demonstration
+
+Actual local formatting, validation and mocked-provider output is appended below
+after execution. Docker is unavailable on the authoring Mac.
+
+The actual infrastructure command is:
+P100_PROJECT=p100-054-check python scripts/lab.py verify
+
+The CI evidence/runtime-demo.txt artifact must supply real plan/apply, HTTP,
+zero-change plan, drift, reconciliation and cleanup output. Until that run passes,
+no successful Docker deployment is claimed here. AWS module tests are mocked;
+they are never evidence of AWS provisioning.
+
+Actual local command: .venv/bin/python scripts/lab.py check
+
+tests/local.tftest.hcl... in progress
+  run "resource_security"... pass
+  run "safe_local_defaults"... pass
+  run "reject_remote_daemon"... pass
+  run "reject_name"... pass
+  run "reject_duplicate_ports"... pass
+tests/local.tftest.hcl... tearing down
+tests/local.tftest.hcl... pass
+tests/storage.tftest.hcl... in progress
+  run "private_defaults"... pass
+  run "reject_unscoped_name"... pass
+tests/storage.tftest.hcl... tearing down
+tests/storage.tftest.hcl... pass
+
+Success! 7 passed, 0 failed.
+
+{"mock_tests": "Success! 7 passed, 0 failed.", "validate": "PASS"}

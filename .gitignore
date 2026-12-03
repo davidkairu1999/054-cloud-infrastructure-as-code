@@ -1,0 +1,16 @@
+.tools/
+.scratch/
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfplan
+crash.log
+.venv/
+.cache/
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+.coverage
+evidence/
+.DS_Store
+.cache-install.log

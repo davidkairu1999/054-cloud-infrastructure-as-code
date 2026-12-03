@@ -1,0 +1,49 @@
+name: Verify isolated Terraform laboratory
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+defaults:
+  run:
+    shell: bash
+concurrency:
+  group: p100-054-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    env:
+      P100_PROJECT: p100-054-ci-${{ github.run_id }}-${{ github.run_attempt }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - name: Install locked tooling and checksum-verified Terraform
+        run: |
+          python -m pip install --require-hashes -r requirements-dev.txt
+          python scripts/install_terraform.py
+          mkdir -p evidence
+      - name: Python quality gates and guard tests
+        run: |
+          ruff check .
+          ruff format --check .
+          pytest --cov=scripts.lab --cov-report=term-missing --cov-report=json:evidence/coverage.json --junitxml=evidence/unit-tests.xml
+          pip-audit -r requirements-dev.txt --format json --output evidence/tooling-audit.json
+      - name: Real infrastructure lifecycle, drift recovery and owned teardown
+        run: python scripts/lab.py verify | tee evidence/runtime-demo.txt
+      - name: Bounded configuration and pinned base-image scans
+        run: python scripts/scan.py
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: project-054-verification-${{ github.sha }}
+          path: evidence/
+          if-no-files-found: error
+          retention-days: 30
