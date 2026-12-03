@@ -35,6 +35,7 @@ resource "docker_container" "app" {
   user          = "10001:10001"
   read_only     = true
   memory        = 128
+  memory_swap   = 128
   cpu_shares    = 128
   restart       = "no"
   must_run      = true

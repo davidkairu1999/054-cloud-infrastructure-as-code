@@ -10,7 +10,7 @@ run "resource_security" {
     ports        = { alpha = 18054, beta = 18055 }
   }
   assert {
-    condition     = alltrue([for app in docker_container.app : app.user == "10001:10001" && app.read_only && app.memory == 128 && app.ports[0].ip == "127.0.0.1"])
+    condition     = alltrue([for app in docker_container.app : app.user == "10001:10001" && app.read_only && app.memory == 128 && app.memory_swap == 128 && app.ports[0].ip == "127.0.0.1"])
     error_message = "Both applications need nonroot, read-only, bounded-memory, loopback configuration."
   }
   assert {
